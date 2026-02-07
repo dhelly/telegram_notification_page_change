@@ -1,0 +1,4 @@
+.env
+venv
+monitored_pages.json
+__pycache__
