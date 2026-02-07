@@ -19,23 +19,24 @@ Este projeto é um monitor de alterações em páginas web que envia notificaç�
 
 ## Configuração
 
-1.  Crie um arquivo `.env` na raiz do projeto (use o `.env.example` como base):
+1.  Certifique-se de ter o `uv` instalado.
+2.  Crie um arquivo `.env` na raiz do projeto (use o `.env.example` como base):
     ```env
     TELEGRAM_TOKEN=seu_token_aqui
     TELEGRAM_CHAT_ID=seu_chat_id_aqui
     CHECK_INTERVAL=60
     ```
 
-2.  Instale as dependências:
+3.  Sincronize as dependências:
     ```bash
-    pip install -r requirements.txt
+    uv sync
     ```
 
 ## Como Usar
 
-1.  Inicie o servidor:
+1.  Inicie o servidor utilizando o `uv`:
     ```bash
-    uvicorn main:app --reload
+    uv run uvicorn main:app --reload
     ```
 
 2.  **Endpoints da API**:
@@ -49,6 +50,5 @@ Este projeto é um monitor de alterações em páginas web que envia notificaç�
 
 Para rodar uma verificação local:
 ```bash
-python3 tests/verify_notification.py
+uv run tests/verify_notification.py
 ```
-*(Certifique-se de que o venv está ativo e as dependências instaladas)*

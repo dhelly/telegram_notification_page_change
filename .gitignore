@@ -2,3 +2,4 @@
 venv
 monitored_pages.json
 __pycache__
+.venv/
