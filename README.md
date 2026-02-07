@@ -4,7 +4,7 @@ Este projeto é um monitor de alterações em páginas web que envia notificaç�
 
 ## Funcionalidades
 
-- **Monitoramento Periódico**: Verifica as URLs cadastradas em intervalos definidos.
+- **Monitoramento Robusto (Playwright)**: Utiliza navegadores headless para renderizar JavaScript e capturar conteúdo dinâmico.
 - **API FastAPI**: Endpoints para gerenciar a lista de URLs monitoradas.
 - **Notificações via Telegram**: Alerta instantâneo quando uma página é alterada.
 - **Persistência**: Lista de URLs e últimos estados salvos em `monitored_pages.json`.
@@ -27,9 +27,10 @@ Este projeto é um monitor de alterações em páginas web que envia notificaç�
     CHECK_INTERVAL=60
     ```
 
-3.  Sincronize as dependências:
+3.  Sincronize as dependências e instale o navegador:
     ```bash
     uv sync
+    uv run playwright install chromium
     ```
 
 ## Como Usar
@@ -45,10 +46,3 @@ Este projeto é um monitor de alterações em páginas web que envia notificaç�
       - Body: `{"url": "https://exemplo.com"}`
     - `DELETE /urls/`: Remove uma URL do monitoramento.
       - Body: `{"url": "https://exemplo.com"}`
-
-## Testes
-
-Para rodar uma verificação local:
-```bash
-uv run tests/verify_notification.py
-```

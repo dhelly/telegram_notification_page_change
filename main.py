@@ -5,17 +5,26 @@ from typing import List
 from models import URLItem
 import monitor
 import os
-app = FastAPI()
+from contextlib import asynccontextmanager
 
-@app.on_event("startup")
-async def startup_event():
-    asyncio.create_task(periodic_check())
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    # Startup logic
+    task = asyncio.create_task(periodic_check())
+    yield
+    # Shutdown logic
+    task.cancel()
+
+app = FastAPI(lifespan=lifespan)
 
 async def periodic_check():
     while True:
         monitor.check_pages()
-        time = os.getenv("CHECK_INTERVAL", 60)
-        await asyncio.sleep(time)  # Check every 60 seconds
+        try:
+            interval = int(os.getenv("CHECK_INTERVAL", 60))
+        except (ValueError, TypeError):
+            interval = 60
+        await asyncio.sleep(interval)
 
 @app.post("/urls/", response_model=dict)
 async def add_monitored_url(item: URLItem):

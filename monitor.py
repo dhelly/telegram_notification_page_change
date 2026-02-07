@@ -1,7 +1,7 @@
 import hashlib
 import json
 import os
-import requests
+from playwright.sync_api import sync_playwright
 from notifier import push
 
 MONITORED_PAGES_FILE = "monitored_pages.json"
@@ -23,22 +23,38 @@ def check_pages():
     pages = load_monitored_pages()
     updated_pages = pages.copy()
     
-    for url, data in pages.items():
-        try:
-            response = requests.get(url, timeout=10)
-            response.raise_for_status()
-            current_hash = hashlib.sha256(response.content).hexdigest()
-            
-            last_hash = data.get("hash")
-            
-            if last_hash and current_hash != last_hash:
-                push(f"Change detected on page: {url}")
-                updated_pages[url]["hash"] = current_hash
-            elif not last_hash:
-                updated_pages[url]["hash"] = current_hash
+    if not pages:
+        return
+
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        context = browser.new_context(user_agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+        
+        for url, data in pages.items():
+            try:
+                print(f"Checking {url} with Playwright...")
+                page = context.new_page()
+                # Use networkidle to wait for JS to finish loading
+                page.goto(url, wait_until="networkidle", timeout=60000)
                 
-        except requests.RequestException as e:
-            print(f"Error checking {url}: {e}")
+                # Get the full rendered HTML
+                content = page.content().encode('utf-8')
+                current_hash = hashlib.sha256(content).hexdigest()
+                
+                last_hash = data.get("hash")
+                
+                if last_hash and current_hash != last_hash:
+                    push(f"Change detected on page: {url}")
+                    updated_pages[url]["hash"] = current_hash
+                elif not last_hash:
+                    updated_pages[url]["hash"] = current_hash
+                
+                page.close()
+                
+            except Exception as e:
+                print(f"Error checking {url}: {e}")
+                
+        browser.close()
             
     save_monitored_pages(updated_pages)
 
